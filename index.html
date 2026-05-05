@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Void Supply Co.</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;600;800&family=Space+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --black: #080808;
+      --dark: #0e0e0e;
+      --card: #131313;
+      --border: #222222;
+      --white: #f0ede8;
+      --dim: #888888;
+      --accent: #e8e0d0;
+      --red: #d44;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* CURSOR */
+    .cursor {
+      width: 8px; height: 8px;
+      background: var(--white);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      mix-blend-mode: difference;
+    }
+    .cursor-ring {
+      width: 32px; height: 32px;
+      border: 1px solid rgba(240,237,232,0.4);
+      border-radius: 50%;
+      position: fixed;
+      pointer-events: none;
+      z-index: 9998;
+      transition: all 0.12s ease;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      padding: 24px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: rgba(8,8,8,0.95);
+      backdrop-filter: blur(10px);
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      letter-spacing: 6px;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--dim);
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover { color: var(--white); }
+
+    .nav-cart {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--white);
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+
+    .nav-cart:hover {
+      background: var(--white);
+      color: var(--black);
+    }
+
+    /* HERO */
+    .hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 50%, rgba(40,40,40,0.4) 0%, transparent 70%),
+        #080808;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 6px;
+      color: var(--dim);
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      animation: fadeUp 0.8s forwards 0.3s;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(100px, 18vw, 260px);
+      line-height: 0.85;
+      letter-spacing: -2px;
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      animation: fadeUp 0.8s forwards 0.5s;
+    }
+
+    .hero-title .outline {
+      -webkit-text-stroke: 1px rgba(240,237,232,0.2);
+      color: transparent;
+    }
+
+    .hero-sub {
+      margin-top: 48px;
+      display: flex;
+      gap: 24px;
+      position: relative;
+      z-index: 1;
+      opacity: 0;
+      animation: fadeUp 0.8s forwards 0.7s;
+    }
+
+    .hero-btn {
+      display: inline-block;
+      padding: 16px 48px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+
+    .hero-btn.primary {
+      background: var(--white);
+      color: var(--black);
+    }
+
+    .hero-btn.primary:hover { opacity: 0.85; }
+
+    .hero-btn.secondary {
+      border: 1px solid var(--border);
+      color: var(--dim);
+    }
+
+    .hero-btn.secondary:hover {
+      border-color: var(--white);
+      color: var(--white);
+    }
+
+    .hero-ticker {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      border-top: 1px solid var(--border);
+      padding: 14px 0;
+      overflow: hidden;
+    }
+
+    .ticker-track {
+      display: flex;
+      gap: 48px;
+      animation: marquee 15s linear infinite;
+      white-space: nowrap;
+    }
+
+    .ticker-track span {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--dim);
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    /* DROP SECTION */
+    .drop {
+      padding: 100px 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 60px;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(48px, 6vw, 80px);
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .section-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+      cursor: none;
+    }
+
+    .product-card:first-child {
+      grid-column: span 2;
+    }
+
+    .product-img {
+      height: 420px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .product-card:first-child .product-img { height: 560px; }
+
+    .product-bg {
+      position: absolute;
+      inset: 0;
+      transition: transform 0.6s ease;
+    }
+
+    .product-card:hover .product-bg { transform: scale(1.04); }
+
+    .product-card:nth-child(1) .product-bg {
+      background: linear-gradient(160deg, #141414, #1e1e1e);
+    }
+    .product-card:nth-child(2) .product-bg {
+      background: linear-gradient(160deg, #111111, #1a1a1a);
+    }
+    .product-card:nth-child(3) .product-bg {
+      background: linear-gradient(160deg, #131313, #1c1c1c);
+    }
+
+    .product-placeholder {
+      position: relative;
+      z-index: 1;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 80px;
+      color: rgba(255,255,255,0.04);
+      letter-spacing: 4px;
+      text-align: center;
+    }
+
+    .product-card:first-child .product-placeholder { font-size: 120px; }
+
+    .product-info {
+      padding: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .product-name {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      letter-spacing: 2px;
+    }
+
+    .product-sub {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--dim);
+      margin-top: 4px;
+    }
+
+    .product-price {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      color: var(--white);
+      letter-spacing: 2px;
+    }
+
+    .product-tag {
+      position: absolute;
+      top: 20px; left: 20px;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      z-index: 2;
+    }
+
+    .tag-new {
+      background: var(--white);
+      color: var(--black);
+    }
+
+    .tag-limited {
+      border: 1px solid var(--border);
+      color: var(--dim);
+    }
+
+    /* STATEMENT */
+    .statement {
+      padding: 120px 48px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 32px;
+    }
+
+    .statement-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(60px, 10vw, 140px);
+      line-height: 0.9;
+      letter-spacing: 2px;
+      max-width: 900px;
+    }
+
+    .statement-title .dim { color: var(--border); }
+
+    .statement-text {
+      font-size: 15px;
+      color: var(--dim);
+      max-width: 480px;
+      line-height: 1.9;
+    }
+
+    /* LOOKBOOK */
+    .lookbook {
+      padding: 100px 48px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .lookbook-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      margin-top: 60px;
+    }
+
+    .look-item {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .look-img {
+      height: 480px;
+      transition: transform 0.6s ease;
+    }
+
+    .look-item:hover .look-img { transform: scale(1.04); }
+
+    .look-item:nth-child(1) .look-img { background: linear-gradient(180deg, #161616, #111111); }
+    .look-item:nth-child(2) .look-img { background: linear-gradient(180deg, #111111, #191919); height: 380px; margin-top: 100px; }
+    .look-item:nth-child(3) .look-img { background: linear-gradient(180deg, #191919, #131313); }
+    .look-item:nth-child(4) .look-img { background: linear-gradient(180deg, #131313, #0e0e0e); height: 380px; }
+
+    .look-label {
+      position: absolute;
+      bottom: 20px; left: 20px;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+
+    /* FOOTER */
+    footer {
+      padding: 60px 48px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    .footer-brand {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 32px;
+      letter-spacing: 6px;
+      color: var(--white);
+    }
+
+    .footer-tagline {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3px;
+      color: var(--dim);
+      margin-top: 8px;
+    }
+
+    .footer-col-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 4px;
+      color: var(--white);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .footer-links a {
+      font-size: 13px;
+      color: var(--dim);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .footer-links a:hover { color: var(--white); }
+
+    .footer-bottom {
+      padding: 20px 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-copy {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--dim);
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">VOID SUPPLY CO.</a>
+    <ul class="nav-links">
+      <li><a href="#drop">New Drop</a></li>
+      <li><a href="#lookbook">Lookbook</a></li>
+      <li><a href="#">About</a></li>
+    </ul>
+    <a href="#" class="nav-cart">Cart (0)</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <p class="hero-eyebrow">Spring Collection 2025 — Now Available</p>
+    <h1 class="hero-title">
+      VOID<br>
+      <span class="outline">SUPPLY</span>
+    </h1>
+    <div class="hero-sub">
+      <a href="#drop" class="hero-btn primary">Shop Now</a>
+      <a href="#lookbook" class="hero-btn secondary">View Lookbook</a>
+    </div>
+    <div class="hero-ticker">
+      <div class="ticker-track">
+        <span>Free Shipping Over $150</span><span>·</span>
+        <span>New Drop Every Friday</span><span>·</span>
+        <span>Limited Quantities</span><span>·</span>
+        <span>Void Supply Co.</span><span>·</span>
+        <span>Free Shipping Over $150</span><span>·</span>
+        <span>New Drop Every Friday</span><span>·</span>
+        <span>Limited Quantities</span><span>·</span>
+        <span>Void Supply Co.</span><span>·</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DROP -->
+  <section class="drop" id="drop">
+    <div class="drop-header reveal">
+      <h2 class="section-title">NEW DROP</h2>
+      <span class="section-tag">Spring 2025</span>
+    </div>
+    <div class="products-grid">
+      <div class="product-card reveal">
+        <span class="product-tag tag-new">New</span>
+        <div class="product-img">
+          <div class="product-bg"></div>
+          <div class="product-placeholder">VSC</div>
+        </div>
+        <div class="product-info">
+          <div>
+            <div class="product-name">VOID CARGO PANT</div>
+            <div class="product-sub">Oversized Fit — Black</div>
+          </div>
+          <div class="product-price">$148</div>
+        </div>
+      </div>
+      <div class="product-card reveal">
+        <span class="product-tag tag-limited">Limited</span>
+        <div class="product-img">
+          <div class="product-bg"></div>
+          <div class="product-placeholder">VSC</div>
+        </div>
+        <div class="product-info">
+          <div>
+            <div class="product-name">SUPPLY HOODIE</div>
+            <div class="product-sub">Heavy Weight — Washed</div>
+          </div>
+          <div class="product-price">$124</div>
+        </div>
+      </div>
+      <div class="product-card reveal">
+        <div class="product-img">
+          <div class="product-bg"></div>
+          <div class="product-placeholder">VSC</div>
+        </div>
+        <div class="product-info">
+          <div>
+            <div class="product-name">VOID TEE VOL.3</div>
+            <div class="product-sub">Oversized — Off Black</div>
+          </div>
+          <div class="product-price">$68</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATEMENT -->
+  <section class="statement">
+    <h2 class="statement-title reveal">
+      BUILT FOR THE <span class="dim">ONES</span> WHO MOVE <span class="dim">IN</span> SILENCE
+    </h2>
+    <p class="statement-text reveal">Void Supply Co. is not for everyone. It's for the ones who don't need to be loud to be seen. Quality over hype. Always.</p>
+    <a href="#drop" class="hero-btn primary reveal">Shop The Drop</a>
+  </section>
+
+  <!-- LOOKBOOK -->
+  <section class="lookbook" id="lookbook">
+    <div class="drop-header reveal">
+      <h2 class="section-title">LOOKBOOK</h2>
+      <span class="section-tag">SS25</span>
+    </div>
+    <div class="lookbook-grid">
+      <div class="look-item reveal">
+        <div class="look-img"></div>
+        <div class="look-label">Look 01</div>
+      </div>
+      <div class="look-item reveal">
+        <div class="look-img"></div>
+        <div class="look-label">Look 02</div>
+      </div>
+      <div class="look-item reveal">
+        <div class="look-img"></div>
+        <div class="look-label">Look 03</div>
+      </div>
+      <div class="look-item reveal">
+        <div class="look-img"></div>
+        <div class="look-label">Look 04</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>
+      <div class="footer-brand">VOID</div>
+      <div class="footer-tagline">Supply Co. — Est. 2025</div>
+    </div>
+    <div>
+      <div class="footer-col-title">Shop</div>
+      <ul class="footer-links">
+        <li><a href="#">New Drop</a></li>
+        <li><a href="#">Tops</a></li>
+        <li><a href="#">Bottoms</a></li>
+        <li><a href="#">Accessories</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Info</div>
+      <ul class="footer-links">
+        <li><a href="#">About</a></li>
+        <li><a href="#">Shipping</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </footer>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 Void Supply Co. All rights reserved.</span>
+    <span class="footer-copy">Made by After Hours Studio</span>
+  </div>
+
+  <script>
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx - 4 + 'px';
+      cursor.style.top = my - 4 + 'px';
+    });
+
+    function animateRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx - 16 + 'px';
+      ring.style.top = ry - 16 + 'px';
+      requestAnimationFrame(animateRing);
+    }
+    animateRing();
+
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) e.target.classList.add('visible');
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(r => observer.observe(r));
+  </script>
+</body>
+</html>
